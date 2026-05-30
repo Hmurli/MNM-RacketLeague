@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Racket League 2026</title>
+    <style>
+        /* --- CORE STYLES --- */
+        * { box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 15px; text-align: center; overflow-x: hidden; }
+        .header { background-color: #004d40; color: white; padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.2); }
+        .welcome-text { font-size: 0.9rem; color: #b2dfdb; margin-top: 5px; font-style: italic; }
+        .card { background-color: white; border-radius: 12px; padding: 20px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 900px; margin: 0 auto 20px auto; width: 100%; }
+
+        .nav-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; max-width: 900px; margin-left: auto; margin-right: auto; }
+        .nav-btn { background-color: #e0f2f1; color: #00796b; border: 2px solid #00796b; padding: 10px 15px; font-size: 0.9rem; font-weight: bold; border-radius: 8px; cursor: pointer; transition: 0.2s; flex: 1; min-width: calc(25% - 8px); text-align: center; }
+        .nav-btn.active { background-color: #00796b; color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.2); transform: translateY(-2px); }
+        
+        .sport-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 15px; justify-content: center;}
+        .sport-tab { padding: 10px 12px; font-size: 0.9rem; font-weight: bold; border-radius: 8px; border: none; background: #ddd; color: #444; cursor: pointer; transition: 0.2s; flex: 1; min-width: 30%; white-space: nowrap; }
+        .sport-tab.active-sport { background: #e65100; color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.2);}
+
+        /* --- MULTI-COURT LIVE SCOREBOARD --- */
+        .live-card-grid { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; }
+        .live-card { background: #fff; border: 2px solid #004d40; border-radius: 12px; padding: 15px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); display: flex; flex-direction: column; position: relative; flex: 1 1 300px; min-width: 280px; }
+        .sport-header { background: #004d40; color: white; margin: -15px -15px 10px -15px; padding: 10px; border-radius: 10px 10px 0 0; font-weight: bold; font-size: 1rem; display: flex; justify-content: space-between; align-items: center;}
+        
+        .teams-container { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; width: 100%; }
+        .team { flex: 1; width: 40%; display: flex; flex-direction: column; align-items: center;}
+        .team-name { font-size: 1rem; font-weight: bold; color: #333; word-wrap: break-word; text-align: center; margin-top: 5px; line-height: 1.2; }
+        .score { font-size: 3.5rem; font-weight: bold; color: #ff5722; margin: 5px 0; line-height: 1; }
+        .vs { font-size: 1rem; color: #888; padding: 0 5px; width: 20%; font-weight: bold; }
+        
+        .set-history { font-size:0.85rem; background:#fff3e0; color:#e65100; font-weight:bold; padding:6px; border-radius:6px; margin-top:10px; }
+        .match-info { background-color: #e0f2f1; padding: 10px; border-radius: 6px; margin-top: 10px; font-weight: bold; color: #00796b; font-size: 0.9rem; word-wrap: break-word; }
+        
+        .commentary-container { margin-top: 15px; background-color: #fafafa; border: 1px solid #ddd; border-radius: 8px; text-align: left; overflow: hidden;}
+        .commentary-header { background: #00796b; color: white; padding: 10px; font-weight: bold; font-size: 0.85rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;}
+        .commentary-list { max-height: 300px; overflow-y: auto; padding: 10px 15px; }
+        .commentary-item { padding: 10px 0; border-bottom: 1px solid #eee; display: flex; align-items: flex-start; }
+        
+        .set-filters { display: flex; gap: 4px; flex-wrap: wrap; }
+        .set-btn { background: #004d40; color: white; border: 1px solid #b2dfdb; border-radius: 4px; padding: 4px 10px; font-size: 0.7rem; cursor: pointer; transition: 0.2s; }
+        .set-btn.active { background: #ffca28; color: #004d40; border-color: #ffca28; font-weight: bold; }
+
+        /* --- POINTS TABLE TABS --- */
+        .points-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 15px; justify-content: center;}
+        .pt-tab { padding: 8px 12px; font-size: 0.85rem; font-weight: bold; border-radius: 6px; border: none; background: #eee; color: #555; cursor: pointer; transition: 0.2s; flex: 1; min-width: 45%; }
+        .pt-tab.active-pt { background: #ff9800; color: #111; }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0 6px; margin-top: 10px; font-size: 0.85rem; }
+        th { background-color: transparent; color: #004d40; padding: 10px 4px; font-weight: bold; border-bottom: 2px solid #004d40; text-transform: uppercase; }
+        td { padding: 10px 6px; text-align: center; background: white; border-top: 1px solid #eee; border-bottom: 1px solid #eee; }
+        tr td:first-child { border-top-left-radius: 8px; border-bottom-left-radius: 8px; border-left: 1px solid #eee; }
+        tr td:last-child { border-top-right-radius: 8px; border-bottom-right-radius: 8px; border-right: 1px solid #eee; }
+        tr { box-shadow: 0 2px 5px rgba(0,0,0,0.03); transition: transform 0.2s; }
+        
+        /* --- CHAMPIONSHIP TIER LIST --- */
+        .tier-list-container { display: flex; flex-direction: column; gap: 15px; margin-top: 10px; }
+        .tier-card { border-radius: 12px; padding: 20px; box-shadow: 0 6px 15px rgba(0,0,0,0.1); position: relative; overflow: hidden; text-align: center; }
+        .tier-1 { background: linear-gradient(135deg, #fff9c4, #fff176); border: 2px solid #fbc02d; z-index: 10; }
+        .tier-2 { background: linear-gradient(135deg, #f5f5f5, #e0e0e0); border: 2px solid #bdbdbd; flex: 1; }
+        .tier-3 { background: linear-gradient(135deg, #efebe9, #d7ccc8); border: 2px solid #a1887f; flex: 1; }
+        .tier-badge { position: absolute; top: 0; left: 0; width: 100%; background: rgba(0,0,0,0.08); padding: 5px 0; font-size: 0.8rem; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; color: #333; }
+        .tier-1 .tier-badge { background: #fbc02d; color: #825E00; font-size: 0.9rem; }
+        .tier-2 .tier-badge { background: #bdbdbd; color: #424242; }
+        .tier-3 .tier-badge { background: #a1887f; color: #fff; }
+        .tier-content { margin-top: 25px; display: flex; flex-direction: column; align-items: center; }
+        .tier-team-name { margin: 10px 0 5px 0; font-size: 1.5rem; color: #111; line-height: 1.2; }
+        .tier-total { font-size: 2.5rem; font-weight: bold; color: #111; line-height: 1; }
+        .tier-breakdown { display: flex; justify-content: center; gap: 12px; margin-top: 12px; font-size: 0.85rem; font-weight: bold; background: rgba(255,255,255,0.6); padding: 8px; border-radius: 8px; flex-wrap: wrap; }
+        .tier-podium-row { display: flex; gap: 15px; align-items: stretch; justify-content: center; }
+        
+        .tier-contenders { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+        .tier-contender-card { display: flex; align-items: center; background: white; border-radius: 10px; padding: 12px 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); border-left: 5px solid #004d40; gap: 8px; flex-wrap: wrap;}
+        .tc-rank { font-size: 1.1rem; font-weight: bold; color: #aaa; width: 30px; text-align: center; flex-shrink: 0; }
+        .tc-details { flex: 1; min-width: 150px; }
+        .tc-total { font-size: 1.4rem; font-weight: bold; color: #e65100; background: #fff3e0; padding: 5px 12px; border-radius: 8px; flex-shrink: 0; text-align: center;}
+        
+        /* --- SCHEDULE TILES --- */
+        .day-header { background-color: #004d40; color: white; padding: 8px 15px; border-radius: 6px; margin: 25px 0 10px 0; font-weight: bold; text-align: left; font-size: 1rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+        .schedule-item { border-radius: 10px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: stretch; transition: transform 0.2s, box-shadow 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: left; gap: 10px;}
+        .schedule-item:active { transform: scale(0.98); }
+
+        .match-league-odd { background-color: #ffffff; color: #333; border: 1px solid #eee; }
+        .match-league-even { background-color: #f0f7f6; color: #333; border: 1px solid #e0eceb; }
+        .match-sf { background: linear-gradient(135deg, #1e3c72, #2a5298); color: white; box-shadow: 0 4px 10px rgba(30, 60, 114, 0.2); }
+        .match-final { background: linear-gradient(135deg, #f57f17, #f9a825); color: #111; box-shadow: 0 4px 10px rgba(245, 127, 23, 0.2); }
+
+        .sch-left { display: flex; flex-direction: column; justify-content: center; gap: 6px; flex: 1; min-width: 0; }
+        .sch-meta { font-size: 0.8rem; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85; }
+        .sch-teams { font-size: 1.15rem; font-weight: 800; line-height: 1.3; overflow-wrap: break-word; word-break: break-word; }
+        .sch-tap { font-size: 0.75rem; font-weight: bold; margin-top: 4px; opacity: 0.8; display: flex; align-items: center; gap: 4px; }
+
+        .sch-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-start; gap: 8px; min-width: 80px; flex-shrink: 0; }
+        .sch-status { font-size: 0.75rem; padding: 4px 10px; border-radius: 12px; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; white-space: nowrap;}
+        
+        .match-league-odd .sch-status, .match-league-even .sch-status { background: #e0e0e0; color: #333; }
+        .match-league-odd .status-live, .match-league-even .status-live { background: #ffe0b2; color: #e65100; animation: pulseBadge 1.5s infinite; }
+        .match-sf .sch-status { background: rgba(255,255,255,0.2); color: #fff; }
+        .match-sf .status-live { background: #ff5252; color: #fff; animation: pulseBadge 1.5s infinite;}
+        .match-final .sch-status { background: rgba(0,0,0,0.1); color: #111; }
+        .match-final .status-live { background: #d32f2f; color: #fff; animation: pulseBadge 1.5s infinite;}
+
+        .sch-views { font-size: 0.75rem; font-weight: bold; display: flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 12px; white-space: nowrap;}
+        .match-league-odd .sch-views, .match-league-even .sch-views { background: #e3f2fd; color: #1976d2; }
+        .match-sf .sch-views { background: rgba(255,255,255,0.15); color: #90caf9; }
+        .match-final .sch-views { background: rgba(255,255,255,0.4); color: #e65100; }
+
+        /* --- TEAMS TAB --- */
+        .team-card { border: none; border-radius: 12px; margin-bottom: 15px; overflow: hidden; background-color: white; box-shadow: 0 4px 10px rgba(0,0,0,0.08); transition: transform 0.2s; }
+        .team-card-header { background: linear-gradient(135deg, #00796b, #004d40); color: white; padding: 15px; font-weight: bold; font-size: 1.1rem; cursor: pointer; display: flex; justify-content: space-between; align-items: center;}
+        .team-roster { display: none; padding: 10px 0; background: #fdfdfd; } 
+        .player-row { display: flex; justify-content: space-between; padding: 12px 15px; border-bottom: 1px solid #f0f0f0; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .player-row:last-child { border-bottom: none; }
+        .player-name-container { display: flex; align-items: center; gap: 12px; flex: 1; text-align: left; justify-content: flex-start; min-width: 180px; }
+        .player-name-text { display: flex; flex-direction: column; text-align: left; justify-content: center; line-height: 1.2;}
+        .player-role { background: #e0f2f1; color: #00796b; padding: 4px 10px; border-radius: 12px; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; flex-shrink: 0; white-space: nowrap; margin-left: auto; }
+        .player-avatar { width: 36px; height: 36px; border-radius: 50%; background: #00796b; color: white; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: bold; flex-shrink: 0; }
+
+        /* --- MODALS & OVERLAYS --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 2500; display: none; align-items: center; justify-content: center; backdrop-filter: blur(3px); padding: 15px; }
+        .modal-card { background: white; width: 100%; max-width: 500px; max-height: 90vh; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+        .modal-header { background: #004d40; color: white; padding: 15px; display: flex; justify-content: space-between; align-items: center; font-weight: bold; font-size: 1rem;}
+        .modal-body { padding: 15px; overflow-y: auto; text-align: left; background: #fafafa; flex: 1;}
+        
+        .footer-credit { text-align: center; padding: 20px 10px; margin-top: 20px; font-size: 1rem; color: #00796b; font-weight: bold; border-top: 1px dashed #ccc; }
+        
+        /* THE GRACEFUL SPINNER */
+        .elegant-loader { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; text-align: center;}
+        .elegant-loader p { font-size: 1.1rem; font-weight: bold; margin-bottom: 15px; color: #00796b; }
+        .spinner-ring { width: 40px; height: 40px; border: 4px solid #e0f2f1; border-top: 4px solid #00796b; border-radius: 50%; animation: spinFast 1s linear infinite; }
+
+        /* --- MOBILE OPTIMIZATIONS ENGINE --- */
+        @media (max-width: 600px) {
+            body { padding: 5px; }
+            .header h2 { font-size: 1.05rem !important; line-height: 1.3;}
+            .header h2:nth-child(2) { font-size: 1.3rem !important; }
+            .card { padding: 12px; border-radius: 8px; }
+            
+            .nav-btn { font-size: 0.8rem; padding: 8px 5px; min-width: calc(50% - 8px); } 
+            .sport-tab { font-size: 0.85rem; padding: 8px 6px; }
+            
+            .score { font-size: 2.8rem; }
+            .team-name { font-size: 0.95rem; }
+            .vs { font-size: 1rem; }
+            
+            .tier-podium-row { flex-direction: column; }
+            .tier-team-name { font-size: 1.3rem; }
+            .tier-total { font-size: 2.2rem; }
+            
+            .tc-details strong { font-size: 0.95rem !important; }
+            .tc-total { font-size: 1.2rem; padding: 4px 8px; }
+            
+            th, td { padding: 8px 4px; font-size: 0.75rem; }
+            table { border-spacing: 0 4px; }
+            
+            .sch-teams { font-size: 1rem; }
+            .sch-meta { font-size: 0.75rem; }
+            .sch-status { font-size: 0.7rem; padding: 3px 8px; }
+            .sch-views { font-size: 0.7rem; }
+            .schedule-item { padding: 12px; }
+            
+            .commentary-header { font-size: 0.85rem; flex-direction: column; align-items: flex-start; }
+            .set-btn { padding: 4px 8px; font-size: 0.7rem; }
+        }
+        
+        #celebration-overlay, #set-win-overlay, #match-win-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 3rem; font-weight: bold; z-index: 5000; opacity: 0; pointer-events: none; transition: opacity 0.3s; transform: scale(0.5); text-align: center; }
+        #celebration-overlay { background: rgba(255, 87, 34, 0.95); }
+        #set-win-overlay { background: rgba(33, 150, 243, 0.95); z-index: 6000; }
+        #match-win-overlay { background: rgba(255, 215, 0, 0.95); color: #111; z-index: 7000; }
+        
+        .active-anim { opacity: 1 !important; transform: scale(1) !important; animation: pop 0.5s ease-out; pointer-events: auto !important; }
+        @keyframes pop { 0% { transform: scale(0.5); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        @keyframes pulseBadge { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.7; transform: scale(1.05); } 100% { opacity: 1; transform: scale(1); } }
+        @keyframes spinFast { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        
+        /* NEW SPLASH SCREEN */
+        #splash-screen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #004d40; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; color: white; padding: 20px;}
+    </style>
+</head>
+<body>
+
+    <div id="splash-screen">
+        <h1 style="margin:0; font-size: 2.2rem; text-transform: uppercase; color: #ffca28;">Racket League</h1>
+        <div class="splash-icons" style="font-size: 3rem; margin: 20px 0;"><span>🏸</span><span>🏓</span><span>🎾</span></div>
+        <button id="enter-btn" style="padding: 15px 30px; font-size: 1.2rem; font-weight: bold; background: #ff9800; color: white; border: none; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 6px rgba(0,0,0,0.3); animation: pulseBadge 2s infinite;">ENTER TOURNAMENT</button>
+        <p style="font-size: 0.8rem; color: rgba(255,255,255,0.6); margin-top: 20px;">Tap to connect to live server</p>
+    </div>
+
+    <div id="celebration-overlay"><div class="icon" id="celeb-icon">🏸</div><div id="celebration-text">Scored!</div></div>
+    <div id="set-win-overlay"><div class="icon" id="set-icon">🔥</div><div id="set-win-text">Set Won!</div></div>
+    <div id="match-win-overlay"><div class="icon">🏆✨</div><div id="match-win-text">Winner!</div></div>
+
+    <div id="past-match-modal" class="modal-overlay">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div id="past-match-title" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">Match Recap</div>
+                <button onclick="closeModal('past-match-modal')" style="background:none; border:none; color:white; font-size:1.8rem; cursor:pointer; padding:0 10px;">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="elegant-loader" id="past-match-loading">
+                    <p>Loading match details...</p>
+                    <div class="spinner-ring"></div>
+                </div>
+                <div id="past-match-content" style="display: none;">
+                    <div class="past-match-summary-box">
+                        <strong style="display:block; margin-bottom: 12px; font-size: 1.05rem; text-transform: uppercase;">Final Set Scores:</strong>
+                        <div id="past-match-summary"></div>
+                    </div>
+                    <div class="commentary-container">
+                        <div class="commentary-header"><span>🎙️ Match History</span><div class="set-filters" id="past-match-filters"></div></div>
+                        <div id="past-commentary-list" class="commentary-list"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="header">
+        <h2 style="margin:0; font-size: 1.2rem; text-transform: uppercase;">
+            Shri Mahesh Navyuvak Mandal, Ichalkaranji<br>
+            <span style="font-size: 0.85rem; color: #b2dfdb;">🏸🏓🎾 Presents 🎾🏓🏸</span>
+        </h2>
+        <h2 style="margin:5px 0 0 0; font-size: 1.4rem; text-transform: uppercase;">Racket League 2026</h2>
+        <div class="welcome-text">Bringing us all together for an incredible tournament.</div>
+    </div>
+
+    <div class="nav-buttons">
+        <button class="nav-btn active" id="btn-tab-live" onclick="showSection('live')">Live Scores</button>
+        <button class="nav-btn" id="btn-tab-schedule" onclick="showSection('schedule')">Schedule</button>
+        <button class="nav-btn" id="btn-tab-points" onclick="showSection('points')">Points Table</button>
+        <button class="nav-btn" id="btn-tab-teams" onclick="showSection('teams')">Teams</button>
+    </div>
+
+    <div class="card" id="live-section" style="background: transparent; box-shadow: none; padding: 0;">
+        <div class="sport-tabs">
+            <button class="sport-tab active-sport" id="live-tab-Badminton" onclick="switchLiveSport('Badminton')">🏸 Badminton</button>
+            <button class="sport-tab" id="live-tab-TT" onclick="switchLiveSport('TT')">🏓 Table Tennis</button>
+            <button class="sport-tab" id="live-tab-Pickleball" onclick="switchLiveSport('Pickleball')">🎾 Pickleball</button>
+        </div>
+        
+        <div style="display: flex; justify-content: center; gap: 15px; margin-bottom: 15px; font-size: 0.85rem; font-weight: bold;">
+            <div style="background: #c62828; color: white; padding: 4px 12px; border-radius: 12px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);">
+                🔴 Live Viewers: <span id="global-live-count">0</span>
+            </div>
+            <div style="background: #1976d2; color: white; padding: 4px 12px; border-radius: 12px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);">
+                👁️ Total Hits: <span id="global-total-count">0</span>
+            </div>
+        </div>
+
+        <div id="live-match-container" class="live-card-grid">
+            <div class="elegant-loader" style="background: white; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); width: 100%;">
+                <p id="boot-status">Waiting for connection...</p>
+                <div class="spinner-ring" id="boot-spinner" style="display: none;"></div>
+                <button id="retry-btn" style="display:none; margin-top:15px; padding:12px 25px; background:#d32f2f; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:bold; font-size:1.1rem; box-shadow: 0 4px 0 #9a0007;">Force Connect</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="schedule-section" style="display: none;">
+        <h3 style="margin-top:0; color:#004d40;">Match Schedule</h3>
+        <div class="sport-tabs">
+            <button class="sport-tab active-sport" id="sch-tab-Badminton" onclick="switchScheduleSport('Badminton')">🏸 Badminton</button>
+            <button class="sport-tab" id="sch-tab-TT" onclick="switchScheduleSport('TT')">🏓 TT</button>
+            <button class="sport-tab" id="sch-tab-Pickleball" onclick="switchScheduleSport('Pickleball')">🎾 Pickleball</button>
+        </div>
+        <div id="schedule-list">
+            <div class="elegant-loader">
+                <p>Loading Schedule...</p>
+                <div class="spinner-ring"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="points-section" style="display: none;">
+        <h3 style="margin-top:0; color:#004d40; margin-bottom: 5px;">Tournament Standings</h3>
+        <div class="points-tabs">
+            <button class="pt-tab active-pt" id="pt-btn-Overall" onclick="showPointsTab('Overall')">🏆 Championship</button>
+            <button class="pt-tab" id="pt-btn-Badminton" onclick="showPointsTab('Badminton')">🏸 Badminton</button>
+            <button class="pt-tab" id="pt-btn-TT" onclick="showPointsTab('TT')">🏓 Table Tennis</button>
+            <button class="pt-tab" id="pt-btn-Pickleball" onclick="showPointsTab('Pickleball')">🎾 Pickleball</button>
+        </div>
+        <div id="pt-container-Overall">
+            <div class="elegant-loader">
+                <p>Calculating Points...</p>
+                <div class="spinner-ring"></div>
+            </div>
+        </div>
+        <div style="overflow-x:auto; display:none;" id="pt-container-Badminton"><table><tbody id="points-list-Badminton"></tbody></table></div>
+        <div style="overflow-x:auto; display:none;" id="pt-container-TT"><table><tbody id="points-list-TT"></tbody></table></div>
+        <div style="overflow-x:auto; display:none;" id="pt-container-Pickleball"><table><tbody id="points-list-Pickleball"></tbody></table></div>
+    </div>
+
+    <div class="card" id="teams-section" style="display: none;">
+        <h3 style="margin-top:0; color:#004d40;">Participating Teams</h3>
+        <p style="font-size:0.85rem; color:#666; margin-top:-10px;">Click a team to view their roster</p>
+        <div id="teams-list">
+            <div class="elegant-loader">
+                <p>Loading Rosters & Logos...</p>
+                <div class="spinner-ring"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-credit">- Developed By Murli Heda -</div>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzNmZas5b9dEVjl4CDd3UNDAXlB8Dnjq-3M4T6hO34pkae62eIrdJa14i-MGHc27WzSkw/exec';
+        
+        const sportsList = ["Badminton", "TT", "Pickleball"];
+        const sportIcons = { "Badminton": "🏸", "TT": "🏓", "Pickleball": "🎾" };
+        
+        const pointSound = new Audio('https://actions.google.com/sounds/v1/sports/ping_pong_ball_hit.ogg');
+        const setWinSound = new Audio('https://actions.google.com/sounds/v1/cartoon/cartoon_success_fanfare.ogg');
+        const winSound = new Audio('https://actions.google.com/sounds/v1/crowds/crowd_cheer.ogg');
+        
+        let activeLiveSport = 'Badminton'; 
+        let activeScheduleSport = 'Badminton'; 
+        let activeLiveSetFilter = {}; 
+        let appStarted = false;
+        
+        let appCache = {
+            live: { Badminton: null, TT: null, Pickleball: null },
+            commentary: {}, schedule: null, points: null, logos: {}, teamsRaw: null
+        };
+        
+        let syncInterval = null;
+
+        // --- PURE HTTP FETCH (Exactly matching the Volleyball Tournament architecture) ---
+        async function fetchAPI(action, params = {}) {
+            let url = API_URL + '?action=' + encodeURIComponent(action);
+            for (let k in params) {
+                url += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+            }
+            url += '&t=' + new Date().getTime(); // Cache buster
+
+            try {
+                let res = await fetch(url);
+                let text = await res.text();
+                
+                if (text.includes('<html') || text.includes('<!DOCTYPE')) {
+                    throw new Error("Blocked by Google Sandbox. Please use Script URL.");
+                }
+                
+                let parsed = JSON.parse(text);
+                if (parsed.error) throw new Error(parsed.error);
+                return parsed;
+            } catch (err) {
+                console.error(err);
+                throw new Error("Network connection blocked or dropped.");
+            }
+        }
+
+        // --- LOGO EXTRACTOR ---
+        function getTeamLogo(teamName, size = 24) {
+            if(!teamName || teamName === 'TBA') return '';
+            
+            const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(teamName)}&background=e0f2f1&color=00796b&rounded=true&bold=true&size=128`;
+            let normalized = teamName.trim().toUpperCase();
+            
+            if (appCache.logos && appCache.logos[normalized] && appCache.logos[normalized] !== "") {
+                let finalUrl = appCache.logos[normalized].trim();
+                if (finalUrl.includes("drive.google.com")) {
+                    let matchId = finalUrl.match(/[-\w]{25,}/);
+                    if (matchId && matchId[0]) finalUrl = `https://drive.google.com/thumbnail?id=${matchId[0]}&sz=w200`;
+                }
+                return `<img src="${finalUrl}" style="width:${size}px; height:${size}px; vertical-align:middle; border-radius:50%; box-shadow: 0 2px 4px rgba(0,0,0,0.1); object-fit: cover; flex-shrink: 0; background: white;" onerror="this.onerror=null; this.src='${fallbackUrl}';">`;
+            }
+            return `<img src="${fallbackUrl}" style="width:${size}px; height:${size}px; vertical-align:middle; border-radius:50%; box-shadow: 0 2px 4px rgba(0,0,0,0.1); object-fit: cover; flex-shrink: 0;">`;
+        }
+
+        // ==========================================
+        // SAFE BOOT INITIALIZATION
+        // ==========================================
+        document.addEventListener('DOMContentLoaded', () => {
+            const enterBtn = document.getElementById('enter-btn');
+            if (enterBtn) enterBtn.addEventListener('click', startApp);
+
+            const retryBtn = document.getElementById('retry-btn');
+            if (retryBtn) retryBtn.addEventListener('click', startApp);
+        });
+
+        async function startApp() {
+            if(appStarted) return;
+            
+            let btn = document.getElementById('enter-btn');
+            if(btn) {
+                btn.innerHTML = "Connecting... ⏳";
+                btn.style.animation = "none";
+                btn.disabled = true;
+            }
+            
+            let statusText = document.getElementById('boot-status');
+            let spinner = document.getElementById('boot-spinner');
+            let retryBtn = document.getElementById('retry-btn');
+
+            if(statusText) {
+                statusText.innerText = "Connecting to Server...";
+                spinner.style.display = "block";
+                if(retryBtn) retryBtn.style.display = "none";
+            }
+
+            try {
+                // Fetch Data
+                let liveData = await fetchAPI('getLiveMatch', { sport: 'Badminton' });
+                appCache.live['Badminton'] = liveData;
+                activeLiveSport = 'Badminton';
+                
+                if(statusText) statusText.innerText = "Loading Teams...";
+                
+                let teamData = await fetchAPI('getTeams');
+                appCache.teamsRaw = teamData.rosters || {};
+                if (teamData.logos) {
+                    for (let key in teamData.logos) appCache.logos[key.trim().toUpperCase()] = teamData.logos[key];
+                }
+                
+                appStarted = true;
+                
+                let splash = document.getElementById('splash-screen');
+                if(splash) splash.style.display = 'none';
+                
+                renderLiveCard();
+                renderTeamsFromCache();
+                
+                startBackgroundTasks();
+
+            } catch (e) {
+                console.error("Boot Failed:", e);
+                if(btn) {
+                    btn.innerHTML = "Connection Failed. Tap to Retry ⚠️";
+                    btn.style.background = "#d32f2f";
+                    btn.disabled = false;
+                }
+                if(statusText) {
+                    statusText.style.color = "#d32f2f";
+                    statusText.innerText = "Connection Failed: " + e.message;
+                    spinner.style.display = "none";
+                    if(retryBtn) retryBtn.style.display = "inline-block";
+                }
+            }
+        }
+
+        function startBackgroundTasks() {
+            fetchAPI('getLiveMatch', { sport: 'TT' }).then(d=>appCache.live['TT']=d).catch(e=>{});
+            fetchAPI('getLiveMatch', { sport: 'Pickleball' }).then(d=>appCache.live['Pickleball']=d).catch(e=>{});
+
+            let sportData = appCache.live[activeLiveSport];
+            if (sportData && sportData.matches) {
+                sportData.matches.forEach(m => {
+                    if(m.matchId) {
+                        fetchAPI('getCommentary', { matchId: m.matchId, sport: activeLiveSport })
+                        .then(comm => {
+                            appCache.commentary[m.matchId] = buildCommentaryData(comm, m.teamA, m.teamB);
+                            renderLiveCard();
+                        }).catch(e=>{});
+                    }
+                });
+            }
+
+            fetchAPI('joinMatch', { sport: 'Badminton' }).catch(e=>{}); 
+            if(!syncInterval) syncInterval = setInterval(backgroundLiveSync, 8000); 
+        }
+
+        window.addEventListener('beforeunload', () => { 
+            fetch(API_URL + '?action=leaveMatch&sport=Badminton', { keepalive: true, mode: 'no-cors' }); 
+        });
+
+        function showSection(section) {
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-tab-' + section).classList.add('active');
+            
+            ['live', 'schedule', 'points', 'teams'].forEach(sec => document.getElementById(sec + '-section').style.display = 'none');
+            document.getElementById(section + '-section').style.display = 'block';
+            
+            if (section !== 'live' && syncInterval) {
+                clearInterval(syncInterval);
+                syncInterval = null;
+            }
+
+            if (section === 'live') {
+                switchLiveSport(activeLiveSport);
+                if(!syncInterval) syncInterval = setInterval(backgroundLiveSync, 8000);
+            } 
+            else if (section === 'schedule' && !appCache.schedule) fetchSchedule();
+            else if (section === 'points' && !appCache.points) fetchAllPointsTables();
+            else if (section === 'teams' && !appCache.teamsRaw) {
+                document.getElementById('teams-list').innerHTML = `<div class="elegant-loader"><p>Loading Teams...</p><div class="spinner-ring"></div></div>`;
+                fetchTeams();
+            }
+            
+            try{ pointSound.play().then(() => { pointSound.pause(); pointSound.currentTime = 0; }); } catch(e){}
+        }
+
+        function switchLiveSport(sport) {
+            document.querySelectorAll('#live-section .sport-tab').forEach(btn => btn.classList.remove('active-sport'));
+            document.getElementById('live-tab-' + sport).classList.add('active-sport');
+            activeLiveSport = sport;
+            
+            if (!appCache.live[sport]) fetchLiveSportData(sport);
+            else renderLiveCard();
+        }
+
+        async function fetchLiveSportData(sport, isRetry = false) {
+            let statusText = document.getElementById('boot-status');
+            let spinner = document.getElementById('boot-spinner');
+            let retryBtn = document.getElementById('retry-btn');
+            
+            if (isRetry && statusText) {
+                statusText.innerText = "Reconnecting...";
+                spinner.style.display = "block";
+                if(retryBtn) retryBtn.style.display = "none";
+                statusText.style.color = "#00796b";
+            }
+
+            try {
+                let liveData = await fetchAPI('getLiveMatch', { sport: sport });
+                appCache.live[sport] = liveData;
+                
+                if (liveData.logos) {
+                    for (let key in liveData.logos) appCache.logos[key.trim().toUpperCase()] = liveData.logos[key];
+                }
+
+                renderLiveCard();
+
+                if (liveData && liveData.matches) {
+                    liveData.matches.forEach(m => {
+                        if(m.matchId) {
+                            fetchAPI('getCommentary', { matchId: m.matchId, sport: sport })
+                            .then(comm => {
+                                appCache.commentary[m.matchId] = buildCommentaryData(comm, m.teamA, m.teamB);
+                                if(activeLiveSport === sport) renderLiveCard();
+                            }).catch(e=>{});
+                        }
+                    });
+                }
+            } catch (e) {
+                console.error("Live Fetch Failed:", e);
+                if (statusText) {
+                    statusText.style.color = "#d32f2f";
+                    statusText.innerText = "Connection Failed. Google servers are busy.";
+                    spinner.style.display = "none";
+                    if(retryBtn) retryBtn.style.display = "inline-block";
+                }
+            }
+        }
+
+        function renderLiveCard() {
+            try {
+                const sportData = appCache.live[activeLiveSport];
+                const container = document.getElementById('live-match-container');
+                
+                let liveCountEl = document.getElementById('global-live-count');
+                let totalCountEl = document.getElementById('global-total-count');
+
+                if (!sportData || !sportData.matches || sportData.matches.length === 0) { 
+                    container.innerHTML = `<div style="background:white; border-radius:12px; padding:40px; color:#666; font-style:italic; width:100%;">No active matches for ${activeLiveSport}.</div>`; 
+                    if(liveCountEl) liveCountEl.innerText = "0";
+                    if(totalCountEl) totalCountEl.innerText = "0";
+                    return; 
+                }
+
+                if(liveCountEl) liveCountEl.innerText = sportData.liveViewers || 0;
+                if(totalCountEl) totalCountEl.innerText = sportData.totalViews || 0;
+
+                let matchesHtml = '';
+
+                sportData.matches.forEach(data => {
+                    const isCompleted = (data.matchWinner && data.matchWinner.trim() !== "");
+                    const currentScoreA = data.teamAScore === "WIN" ? "WIN" : parseInt(data.teamAScore) || 0;
+                    const currentScoreB = data.teamBScore === "WIN" ? "WIN" : parseInt(data.teamBScore) || 0;
+                    const servingText = isCompleted ? "Match Completed 🏆" : (data.serving ? `Serving: ${data.serving}` : "Waiting to start...");
+                    
+                    let setHistoryHtml = '';
+                    if (data.set1Result && parseInt(data.currentSet) >= 2) setHistoryHtml += `<div class="set-history">Set 1: ${data.set1Result}</div>`;
+                    if (data.set2Result && parseInt(data.currentSet) >= 3) setHistoryHtml += `<div class="set-history" style="margin-top:2px;">Set 2: ${data.set2Result}</div>`;
+
+                    let commData = appCache.commentary[data.matchId] || { html: `<p style="color: #00796b; font-weight: bold; text-align: center; padding: 10px;">Loading play-by-play...</p>`, sets: [] };
+
+                    if (!activeLiveSetFilter[data.matchId]) activeLiveSetFilter[data.matchId] = 'all';
+                    let currentFilter = activeLiveSetFilter[data.matchId];
+
+                    let filterButtonsHtml = '';
+                    if (commData.sets && commData.sets.length > 0) {
+                        filterButtonsHtml += `<button class="set-btn live-set-btn-${data.matchId} ${currentFilter === 'all' ? 'active' : ''}" data-set="all" onclick="filterLiveCommentary('all', '${data.matchId}')">All</button>`;
+                        commData.sets.forEach(s => { filterButtonsHtml += `<button class="set-btn live-set-btn-${data.matchId} ${currentFilter == s ? 'active' : ''}" data-set="${s}" onclick="filterLiveCommentary(${s}, '${data.matchId}')">Set ${s}</button>`; });
+                    }
+
+                    matchesHtml += `
+                        <div class="live-card">
+                            <div class="sport-header">
+                                <span>Court ${data.court} • ${sportIcons[activeLiveSport]}</span>
+                                <span style="font-size:0.8rem; background: ${isCompleted ? '#4CAF50' : '#e65100'}; padding: 2px 8px; border-radius: 10px;">${isCompleted ? 'Final' : 'Live'}</span>
+                            </div>
+                            <div style="font-size: 0.9rem; color: #666; font-weight: bold; margin-bottom: 5px;">Match: ${data.matchId}  |  Set: ${data.currentSet}</div>
+                            <div class="teams-container">
+                                <div class="team">${getTeamLogo(data.teamA, 45)}<div class="team-name">${data.teamA || 'TBA'}</div><div class="score">${currentScoreA}</div></div>
+                                <div class="vs">VS</div>
+                                <div class="team">${getTeamLogo(data.teamB, 45)}<div class="team-name">${data.teamB || 'TBA'}</div><div class="score">${currentScoreB}</div></div>
+                            </div>
+                            ${setHistoryHtml}
+                            <div class="match-info">${servingText}</div>
+                            <div class="commentary-container">
+                                <div class="commentary-header"><span>🎙️ Play-by-Play</span><div class="set-filters">${filterButtonsHtml}</div></div>
+                                <div class="commentary-list" id="live-commentary-list-${data.matchId}">${commData.html}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = matchesHtml;
+                
+                sportData.matches.forEach(data => {
+                    if(activeLiveSetFilter[data.matchId]) {
+                        filterLiveCommentary(activeLiveSetFilter[data.matchId], data.matchId);
+                    }
+                });
+            } catch (e) {
+                console.error("Live Card Render Blocked", e);
+            }
+        }
+
+        async function backgroundLiveSync() {
+            try {
+                let sportData = await fetchAPI('getLiveMatch', { sport: activeLiveSport });
+                
+                let prevSportData = appCache.live[activeLiveSport];
+                if (!prevSportData || !sportData.matches) { appCache.live[activeLiveSport] = sportData; return; }
+                
+                let needsRender = false;
+                
+                sportData.matches.forEach(data => {
+                    let prev = prevSportData.matches.find(m => m.matchId === data.matchId);
+                    if(!prev) { needsRender = true; return; }
+                    
+                    const isCompleted = (data.matchWinner && data.matchWinner.trim() !== "");
+                    
+                    if (data.matchId !== prev.matchId || data.teamAScore !== prev.teamAScore || data.teamBScore !== prev.teamBScore) {
+                        needsRender = true;
+                        if (isCompleted && prev.matchWinner !== data.matchWinner) triggerMatchWin(data.matchWinner);
+                        else if (!isCompleted) {
+                            if (data.teamAScore === "WIN" && prev.teamAScore !== "WIN") triggerSetWin(data.teamA, activeLiveSport);
+                            else if (data.teamBScore === "WIN" && prev.teamBScore !== "WIN") triggerSetWin(data.teamB, activeLiveSport);
+                            else if (prev.teamAScore !== "WIN" && prev.teamBScore !== "WIN") {
+                                if (parseInt(data.teamAScore) > parseInt(prev.teamAScore)) triggerPointCelebration(data.teamA, activeLiveSport);
+                                if (parseInt(data.teamBScore) > parseInt(prev.teamBScore)) triggerPointCelebration(data.teamB, activeLiveSport);
+                            }
+                        }
+                        if(data.matchId) {
+                            fetchAPI('getCommentary', { matchId: data.matchId, sport: activeLiveSport })
+                            .then(comm => {
+                                appCache.commentary[data.matchId] = buildCommentaryData(comm, data.teamA, data.teamB);
+                                if(activeLiveSport === activeLiveSport) renderLiveCard();
+                            }).catch(e=>{});
+                        }
+                    }
+                    if (data.serving !== prev.serving) needsRender = true;
+                });
+
+                if (sportData.liveViewers !== prevSportData.liveViewers || sportData.totalViews !== prevSportData.totalViews) needsRender = true;
+
+                appCache.live[activeLiveSport] = sportData;
+                if (needsRender) renderLiveCard();
+            } catch (error) {}
+        }
+
+        function buildCommentaryData(plays, teamA, teamB) {
+            if (!plays || plays.length === 0) return { html: `<div style="color:#888; font-style:italic;">No plays recorded yet.</div>`, sets: [] };
+            let html = ''; let currentSet = -1; let sets = new Set();
+            plays.sort((a, b) => parseInt(a.setNum) - parseInt(b.setNum));
+            plays.forEach(play => {
+                let setNum = parseInt(play.setNum);
+                if (!isNaN(setNum)) sets.add(setNum);
+                if (setNum !== currentSet && !isNaN(setNum)) {
+                    currentSet = setNum;
+                    html += `<div class="comm-set-header comm-set-${currentSet}" style="background:#004d40; color:#ffca28; padding:8px; margin:15px 0 10px 0; font-weight:bold; border-radius:6px; text-align:center; font-size: 1rem;">SET ${currentSet}</div>`;
+                }
+                let sA = play.scoreA === "WIN" ? "W" : play.scoreA;
+                let sB = play.scoreB === "WIN" ? "W" : play.scoreB;
+                let pText = play.player ? `${play.player}` : `Team Point`;
+                
+                html += `
+                <div class="commentary-item comm-set-${currentSet}">
+                    <div style="color:#333; font-size:0.95rem; line-height: 1.4; width: 100%;">
+                        <span style="color:#888; font-size:0.8rem; font-weight:bold; margin-right:5px; background: #eee; padding: 2px 6px; border-radius: 4px;">${play.time}</span> 
+                        <strong style="color:#e65100;">${play.scorer}</strong> scored <strong>${pText}</strong> <br>
+                        <span style="color:#00796b; font-weight:bold; font-size: 0.85rem;">(${teamA} ${sA} - ${teamB} ${sB})</span>
+                    </div>
+                </div>`;
+            });
+            return { html: html, sets: Array.from(sets) };
+        }
+
+        function filterLiveCommentary(setNum, matchId) {
+            activeLiveSetFilter[matchId] = setNum;
+            document.querySelectorAll(`.live-set-btn-${matchId}`).forEach(btn => { btn.classList.remove('active'); if (btn.getAttribute('data-set') == setNum) btn.classList.add('active'); });
+            let list = document.getElementById(`live-commentary-list-${matchId}`); if(!list) return;
+            list.querySelectorAll('.commentary-item, .comm-set-header').forEach(item => {
+                if (setNum === 'all') item.style.display = (item.classList.contains('commentary-item')) ? 'flex' : 'block';
+                else item.style.display = (item.classList.contains(`comm-set-${setNum}`)) ? (item.classList.contains('commentary-item') ? 'flex' : 'block') : 'none';
+            });
+        }
+
+        function filterPastCommentary(setNum) {
+            activePastSetFilter = setNum;
+            document.querySelectorAll('.past-set-btn').forEach(btn => { btn.classList.remove('active'); if (btn.getAttribute('data-set') == setNum) btn.classList.add('active'); });
+            let list = document.getElementById('past-commentary-list'); if(!list) return;
+            list.querySelectorAll('.commentary-item, .comm-set-header').forEach(item => {
+                if (setNum === 'all') item.style.display = (item.classList.contains('commentary-item')) ? 'flex' : 'block';
+                else item.style.display = (item.classList.contains(`comm-set-${setNum}`)) ? (item.classList.contains('commentary-item') ? 'flex' : 'block') : 'none';
+            });
+        }
+
+        function triggerPointCelebration(teamName, sport) {
+            const o = document.getElementById('celebration-overlay');
+            document.getElementById('celeb-icon').innerText = sportIcons[sport] || "🏅"; document.getElementById('celebration-text').innerHTML = `${teamName}<br>Scored!`;
+            try { pointSound.play(); } catch(e) {} if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+            o.classList.add('active-anim'); setTimeout(() => o.classList.remove('active-anim'), 3000);
+        }
+
+        function triggerSetWin(teamName, sport) {
+            const o = document.getElementById('set-win-overlay');
+            document.getElementById('set-icon').innerText = sportIcons[sport] || "🔥"; document.getElementById('set-win-text').innerHTML = `${teamName}<br>WINS THE SET!`;
+            try { setWinSound.play(); } catch(e) {} if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 400]);
+            o.classList.add('active-anim'); setTimeout(() => o.classList.remove('active-anim'), 3500);
+        }
+
+        function triggerMatchWin(teamName) {
+            const o = document.getElementById('match-win-overlay');
+            document.getElementById('match-win-text').innerHTML = `MATCH WON BY<br>${teamName}!`;
+            try { winSound.play(); } catch(e) {} if (navigator.vibrate) navigator.vibrate([500, 200, 500, 200, 1000]);
+            o.classList.add('active-anim'); setTimeout(() => o.classList.remove('active-anim'), 4000);
+        }
+
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        async function fetchSchedule() {
+            try {
+                appCache.schedule = await fetchAPI('getSchedule'); 
+                renderScheduleList();
+            } catch (error) {}
+        }
+
+        function switchScheduleSport(sport) {
+            document.querySelectorAll('#schedule-section .sport-tab').forEach(btn => btn.classList.remove('active-sport'));
+            document.getElementById('sch-tab-' + sport).classList.add('active-sport');
+            activeScheduleSport = sport; renderScheduleList(); 
+        }
+
+        function renderScheduleList() {
+            let html = ''; let prevDate = ""; let leagueCounter = 0; 
+            let matchesToRender = appCache.schedule.filter(m => m.sport === activeScheduleSport);
+
+            if (matchesToRender.length === 0) {
+                document.getElementById('schedule-list').innerHTML = `<div style="background:white; border-radius:12px; padding:30px; color:#666; font-style:italic;">No matches scheduled for ${activeScheduleSport}.</div>`;
+                return;
+            }
+
+            let globalDateMap = new Map();
+            let validMatches = appCache.schedule.filter(m => m.dateTime && m.dateTime !== "TBD" && m.dateTime !== "");
+            validMatches.sort((a, b) => new Date(a.dateTime) - new Date(b.dateTime));
+            
+            let currentDay = 0;
+            validMatches.forEach(m => {
+                const d = new Date(m.dateTime);
+                let dOnly = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                if (!globalDateMap.has(dOnly)) {
+                    currentDay++;
+                    globalDateMap.set(dOnly, currentDay);
+                }
+            });
+
+            matchesToRender.forEach(m => {
+                let isCompleted = m.status.toLowerCase() === 'completed';
+                let isLive = m.status.toLowerCase() === 'live';
+                let stClass = isLive ? 'status-live' : '';
+                
+                let dStr = "TBD"; let dOnly = "TBD";
+                if (m.dateTime && m.dateTime !== "TBD" && m.dateTime !== "") {
+                    const d = new Date(m.dateTime);
+                    dOnly = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+                    dStr = `${(d.getHours() % 12 || 12)}:${String(d.getMinutes()).padStart(2, '0')} ${d.getHours() >= 12 ? 'pm' : 'am'}`;
+                }
+                
+                if (dOnly !== prevDate) { 
+                    let dayNum = globalDateMap.get(dOnly) || "?";
+                    html += `<div class="day-header">📅 Day ${dayNum} • ${dOnly}</div>`; 
+                    prevDate = dOnly; 
+                }
+
+                let clickAction = isCompleted ? `onclick="openPastMatch('${m.matchId}', '${m.sport}', '${m.teamA}', '${m.teamB}')"` : '';
+                
+                let matchTypeClass = '';
+                let mIdUpper = m.matchId.toString().toUpperCase();
+                let displayMatchId = m.matchId;
+
+                if (mIdUpper.includes("FINAL") && !mIdUpper.includes("SF")) {
+                    matchTypeClass = 'match-final';
+                } else if (mIdUpper.includes("SF")) {
+                    matchTypeClass = 'match-sf';
+                } else {
+                    leagueCounter++;
+                    matchTypeClass = (leagueCounter % 2 === 0) ? 'match-league-even' : 'match-league-odd';
+                    if(!isNaN(m.matchId)) displayMatchId = `Match ${m.matchId}`; 
+                }
+
+                let viewBadge = (isCompleted && m.totalViews > 0) ? `<div class="sch-views">👁️ ${m.totalViews}</div>` : '';
+                let tapToView = isCompleted ? `<div class="sch-tap">🔍 Tap to view details</div>` : '';
+
+                let itemClass = `schedule-item ${matchTypeClass} ${isCompleted ? 'clickable-match' : ''}`;
+
+                html += `
+                    <div class="${itemClass}" ${clickAction} style="${isCompleted ? 'cursor:pointer;' : ''}">
+                        <div class="sch-left">
+                            <div class="sch-meta">${displayMatchId} • ${dStr}</div>
+                            <div class="sch-teams">${m.teamA} <span style="font-size:0.85em; opacity:0.7; margin: 0 4px;">VS</span> ${m.teamB}</div>
+                            ${tapToView}
+                        </div>
+                        <div class="sch-right">
+                            <div class="sch-status ${stClass}">${m.status}</div>
+                            ${viewBadge}
+                        </div>
+                    </div>`;
+            });
+            document.getElementById('schedule-list').innerHTML = html; 
+        }
+
+        async function openPastMatch(matchId, sport, teamA, teamB) {
+            document.getElementById('past-match-modal').style.display = 'flex';
+            document.getElementById('past-match-title').innerHTML = `${sportIcons[sport]} ${getTeamLogo(teamA, 24)} ${teamA} <span style="font-weight:normal; font-size:0.9rem; margin:0 5px;">vs</span> ${getTeamLogo(teamB, 24)} ${teamB}`;
+            document.getElementById('past-match-loading').style.display = 'block'; document.getElementById('past-match-content').style.display = 'none';
+
+            try {
+                const plays = await fetchAPI('getCommentary', { matchId: matchId, sport: sport });
+
+                if (plays && plays.length > 0) {
+                    let setsPlayed = [...new Set(plays.map(p => parseInt(p.setNum)))].sort();
+                    let summaryHtml = '';
+                    
+                    setsPlayed.forEach(setNum => {
+                        let setPlays = plays.filter(p => parseInt(p.setNum) === setNum);
+                        if(setPlays.length > 0) {
+                            let maxA = 0; let maxB = 0;
+                            setPlays.forEach(p => {
+                                let vA = parseInt(p.scoreA); let vB = parseInt(p.scoreB);
+                                if (!isNaN(vA) && vA > maxA) maxA = vA;
+                                if (!isNaN(vB) && vB > maxB) maxB = vB;
+                            });
+                            
+                            let finalA = maxA; let finalB = maxB;
+                            if(maxA === 0 && maxB === 0) {
+                                finalA = setPlays[setPlays.length-1].scoreA;
+                                finalB = setPlays[setPlays.length-1].scoreB;
+                            }
+
+                            summaryHtml += `
+                                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; background:#f9f9f9; padding:10px; border-radius:8px; border: 1px solid #ddd; flex-wrap:wrap; gap:8px;">
+                                    <span style="font-weight:bold; color:#004d40;">Set ${setNum}</span>
+                                    <div style="display:flex; align-items:center; gap:8px;">
+                                        ${getTeamLogo(teamA, 20)} <span style="font-weight:bold; font-size:0.9rem;">${teamA}</span> 
+                                        <span style="background:#e65100; color:white; font-weight:bold; padding:4px 10px; border-radius:12px; margin:0 5px;">${finalA} - ${finalB}</span> 
+                                        <span style="font-weight:bold; font-size:0.9rem;">${teamB}</span> ${getTeamLogo(teamB, 20)}
+                                    </div>
+                                </div>`;
+                        }
+                    });
+                    document.getElementById('past-match-summary').innerHTML = summaryHtml;
+                    
+                    let commData = buildCommentaryData(plays, teamA, teamB);
+                    document.getElementById('past-commentary-list').innerHTML = commData.html;
+                    
+                    let filterButtonsHtml = '';
+                    if (commData.sets.length > 0) {
+                        filterButtonsHtml += `<button class="set-btn past-set-btn active" data-set="all" onclick="filterPastCommentary('all')">All</button>`;
+                        commData.sets.forEach(s => { filterButtonsHtml += `<button class="set-btn past-set-btn" data-set="${s}" onclick="filterPastCommentary(${s})">Set ${s}</button>`; });
+                    }
+                    document.getElementById('past-match-filters').innerHTML = filterButtonsHtml; activePastSetFilter = 'all'; filterPastCommentary('all');
+                    document.getElementById('past-match-loading').style.display = 'none'; document.getElementById('past-match-content').style.display = 'block';
+                } else { document.getElementById('past-match-loading').innerHTML = "No play-by-play data found for this match."; }
+            } catch (e) { document.getElementById('past-match-loading').innerHTML = "Error loading match data."; }
+        }
+
+        function showPointsTab(tabName) {
+            document.querySelectorAll('.pt-tab').forEach(btn => btn.classList.remove('active-pt'));
+            document.getElementById('pt-btn-' + tabName).classList.add('active-pt');
+            ['Overall', 'Badminton', 'TT', 'Pickleball'].forEach(sec => document.getElementById('pt-container-' + sec).style.display = 'none');
+            document.getElementById('pt-container-' + tabName).style.display = 'block';
+        }
+
+        async function fetchAllPointsTables() {
+            try {
+                let badmData = await fetchAPI('getStatsMaster', { sport: 'Badminton' });
+                let ttData = await fetchAPI('getStatsMaster', { sport: 'TT' });
+                let pbData = await fetchAPI('getStatsMaster', { sport: 'Pickleball' });
+                
+                appCache.points = true;
+
+                [badmData.logos, ttData.logos, pbData.logos].forEach(lMap => {
+                    if(lMap) {
+                        for(let k in lMap) appCache.logos[k.trim().toUpperCase()] = lMap[k];
+                    }
+                });
+                
+                const badmLeague = calculateLeagueStandings(badmData, 'Badminton'); const ttLeague = calculateLeagueStandings(ttData, 'TT'); const pbLeague = calculateLeagueStandings(pbData, 'Pickleball');
+                document.getElementById('points-list-Badminton').innerHTML = renderLeagueTableHtml(badmLeague);
+                document.getElementById('points-list-TT').innerHTML = renderLeagueTableHtml(ttLeague);
+                document.getElementById('points-list-Pickleball').innerHTML = renderLeagueTableHtml(pbLeague);
+
+                const badmChamps = getTournamentPointsForSport(badmData); const ttChamps = getTournamentPointsForSport(ttData); const pbChamps = getTournamentPointsForSport(pbData);
+
+                let recognizedTeams = new Set();
+                if(badmData.teams) badmData.teams.forEach(t => recognizedTeams.add(t.trim()));
+                if(ttData.teams) ttData.teams.forEach(t => recognizedTeams.add(t.trim()));
+                if(pbData.teams) pbData.teams.forEach(t => recognizedTeams.add(t.trim()));
+
+                let overallMap = new Map();
+                function ensureTeamInOverall(team) {
+                    let cleanTeam = team.trim(); let normalizedName = cleanTeam.toUpperCase();
+                    if (recognizedTeams.has(cleanTeam) && !overallMap.has(normalizedName)) overallMap.set(normalizedName, { team: cleanTeam, badm: 0, tt: 0, pb: 0, total: 0 });
+                }
+                
+                Object.keys(badmChamps).forEach(ensureTeamInOverall); Object.keys(ttChamps).forEach(ensureTeamInOverall); Object.keys(pbChamps).forEach(ensureTeamInOverall);
+                Object.entries(badmChamps).forEach(([team, pts]) => { if(overallMap.has(team.toUpperCase())) overallMap.get(team.toUpperCase()).badm = pts; });
+                Object.entries(ttChamps).forEach(([team, pts]) => { if(overallMap.has(team.toUpperCase())) overallMap.get(team.toUpperCase()).tt = pts; });
+                Object.entries(pbChamps).forEach(([team, pts]) => { if(overallMap.has(team.toUpperCase())) overallMap.get(team.toUpperCase()).pb = pts; });
+                
+                let overallArr = Array.from(overallMap.values()); overallArr.forEach(row => { row.total = row.badm + row.tt + row.pb; });
+                overallArr.sort((a, b) => b.total - a.total);
+                
+                let maxTotal = overallArr.length > 0 ? overallArr[0].total : 0;
+                let overallHtml = `<div class="tier-list-container">`;
+
+                if (maxTotal === 0) {
+                    overallArr.sort((a, b) => a.team.localeCompare(b.team));
+                    overallHtml += `<div style="background: #e0f2f1; color: #00796b; padding: 12px; border-radius: 8px; font-weight: bold; margin-bottom: 10px; font-size: 0.9rem;">🏆 Podium locked until the first final is completed!</div>`;
+                    overallHtml += `<div class="tier-contenders">`;
+                    overallArr.forEach((row, i) => {
+                        overallHtml += `
+                            <div class="tier-contender-card">
+                                <div class="tc-rank" style="font-size: 1rem; color: #888;">-</div>
+                                <div class="tc-details">
+                                    <div style="display:flex; align-items:center; gap:10px;">
+                                        ${getTeamLogo(row.team, 35)}
+                                        <div style="text-align:left;">
+                                            <strong style="font-size:1.05rem; color:#111;">${row.team}</strong>
+                                            <div style="font-size:0.75rem; color:#666; margin-top:3px; font-weight:bold;">
+                                                🏸 ${row.badm}  |  🏓 ${row.tt}  |  🎾 ${row.pb}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="tc-total" style="background: #f5f5f5; color: #888;">0</div>
+                            </div>`;
+                    });
+                    overallHtml += `</div></div>`;
+                } else {
+                    if (overallArr.length > 0) {
+                        let row1 = overallArr[0];
+                        overallHtml += `
+                            <div class="tier-card tier-1">
+                                <div class="tier-badge">👑 Grand Champion</div>
+                                <div class="tier-content">
+                                    ${getTeamLogo(row1.team, 70)}
+                                    <h2 class="tier-team-name">${row1.team}</h2>
+                                    <div class="tier-total">${row1.total} <span style="font-size:1.2rem;">PTS</span></div>
+                                </div>
+                                <div class="tier-breakdown">
+                                    <span>🏸 ${row1.badm}</span><span>🏓 ${row1.tt}</span><span>🎾 ${row1.pb}</span>
+                                </div>
+                            </div>`;
+                    }
+                    if (overallArr.length > 1) {
+                        overallHtml += `<div class="tier-podium-row">`;
+                        for(let i = 1; i < Math.min(3, overallArr.length); i++) {
+                            let row = overallArr[i]; let rank = i + 1;
+                            let medal = rank === 2 ? '🥈 Runner Up' : '🥉 3rd Place';
+                            let tierClass = rank === 2 ? 'tier-2' : 'tier-3';
+                            overallHtml += `
+                                <div class="tier-card ${tierClass}">
+                                    <div class="tier-badge">${medal}</div>
+                                    <div class="tier-content">
+                                        ${getTeamLogo(row.team, 50)}
+                                        <h3 class="tier-team-name" style="font-size: 1.2rem;">${row.team}</h3>
+                                        <div class="tier-total" style="font-size: 2rem;">${row.total} <span style="font-size:0.9rem;">PTS</span></div>
+                                    </div>
+                                    <div class="tier-breakdown" style="font-size: 0.8rem; padding: 6px;">
+                                        <span>🏸 ${row.badm}</span><span>🏓 ${row.tt}</span><span>🎾 ${row.pb}</span>
+                                    </div>
+                                </div>`;
+                        }
+                        overallHtml += `</div>`; 
+                    }
+                    if (overallArr.length > 3) {
+                        overallHtml += `<div class="tier-contenders">`;
+                        for(let i = 3; i < overallArr.length; i++) {
+                            let row = overallArr[i]; let rank = i + 1;
+                            overallHtml += `
+                                <div class="tier-contender-card">
+                                    <div class="tc-rank">#${rank}</div>
+                                    <div class="tc-details">
+                                        <div style="display:flex; align-items:center; gap:10px;">
+                                            ${getTeamLogo(row.team, 35)}
+                                            <div style="text-align:left;">
+                                                <strong style="font-size:1.05rem; color:#111;">${row.team}</strong>
+                                                <div style="font-size:0.75rem; color:#666; margin-top:3px; font-weight:bold;">
+                                                    🏸 ${row.badm}  |  🏓 ${row.tt}  |  🎾 ${row.pb}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="tc-total">${row.total}</div>
+                                </div>`;
+                        }
+                        overallHtml += `</div>`;
+                    }
+                    overallHtml += `</div>`;
+                }
+
+                document.getElementById('pt-container-Overall').innerHTML = overallHtml;
+
+            } catch (error) {}
+        }
+
+        function calculateLeagueStandings(data, forcedSport) {
+            let stats = {}; const currentSport = forcedSport || (data.matches.length > 0 ? data.matches[0][1] : activeLiveSport);
+            if (data.teams) { data.teams.forEach(t => { 
+                let group = data.teamSportGroups && data.teamSportGroups[t] ? data.teamSportGroups[t][currentSport] : "Unassigned";
+                stats[t] = { team: t, group: group || "Unassigned", played: 0, won: 0, lost: 0, pts: 0, pf: 0, pa: 0, setsWonTotal: 0, setsLostTotal: 0, setsWon: {} };
+            });}
+            data.matches.forEach(m => {
+                let mId = m[0].toString().trim(); if (mId.includes("SF") || mId.includes("FINAL")) return; 
+                let tA = m[3]?.toString().trim(); let tB = m[4]?.toString().trim();
+                if (tA && !stats[tA]) stats[tA] = { team: tA, group: "Unassigned", played: 0, won: 0, lost: 0, pts: 0, pf: 0, pa: 0, setsWonTotal: 0, setsLostTotal: 0, setsWon: {} };
+                if (tB && !stats[tB]) stats[tB] = { team: tB, group: "Unassigned", played: 0, won: 0, lost: 0, pts: 0, pf: 0, pa: 0, setsWonTotal: 0, setsLostTotal: 0, setsWon: {} };
+            });
+
+            let matchDict = {}; data.matches.forEach(m => { let mId = m[0].toString().trim(); if (!mId.includes("SF") && !mId.includes("FINAL")) matchDict[mId] = { tA: m[3].toString().trim(), tB: m[4].toString().trim() }; });
+            
+            data.pointLog.forEach(log => {
+                let mId = log[1] ? log[1].toString().trim() : ""; if (mId.includes("SF") || mId.includes("FINAL")) return;
+                let setNum = log[2]; let scorer = log[3] ? log[3].toString().trim() : ""; 
+                let sA = String(log[4]).trim(); let sB = String(log[5]).trim();
+                let mInfo = matchDict[mId]; if (!mInfo || !scorer || !stats[scorer]) return;
+                let opp = (scorer === mInfo.tA) ? mInfo.tB : mInfo.tA;
+                if (sA === "WIN" || sB === "WIN") { if (!stats[scorer].setsWon[mId]) stats[scorer].setsWon[mId] = {}; stats[scorer].setsWon[mId][setNum] = true; } 
+                else if (sA !== "WIN" && sB !== "WIN" && !isNaN(parseInt(sA))) { stats[scorer].pf++; if(opp && stats[opp]) stats[opp].pa++; }
+            });
+            
+            data.matches.forEach(m => {
+                let mId = m[0].toString().trim(); if (mId.includes("SF") || mId.includes("FINAL")) return;
+                if (m[5] === "Completed") {
+                    let tA = m[3].toString().trim(); let tB = m[4].toString().trim();
+                    let setsA = (stats[tA] && stats[tA].setsWon[mId]) ? Object.keys(stats[tA].setsWon[mId]).length : 0;
+                    let setsB = (stats[tB] && stats[tB].setsWon[mId]) ? Object.keys(stats[tB].setsWon[mId]).length : 0;
+                    if (setsA === 0 && setsB === 0) {
+                        let ptsA = 0; let ptsB = 0;
+                        data.pointLog.forEach(log => { if (log[1] == mId) { if (log[3] == tA) ptsA++; if (log[3] == tB) ptsB++; } });
+                        if (ptsA > ptsB) setsA = 1; if (ptsB > ptsA) setsB = 1;
+                    }
+                    if(stats[tA]) { stats[tA].played++; stats[tA].setsWonTotal += setsA; stats[tA].setsLostTotal += setsB; }
+                    if(stats[tB]) { stats[tB].played++; stats[tB].setsWonTotal += setsB; stats[tB].setsLostTotal += setsA; }
+
+                    if (setsA > setsB) { if(stats[tA]) { stats[tA].won++; stats[tA].pts += 3; } if(stats[tB]) stats[tB].lost++; } 
+                    else if (setsB > setsA) { if(stats[tB]) { stats[tB].won++; stats[tB].pts += 3; } if(stats[tA]) stats[tA].lost++; }
+                }
+            });
+
+            let standings = Object.values(stats);
+            standings.forEach(t => { 
+                t.pointRatioVal = t.pa === 0 ? (t.pf > 0 ? 999 : 0) : (t.pf / t.pa); t.setRatioVal = t.setsLostTotal === 0 ? (t.setsWonTotal > 0 ? 999 : 0) : (t.setsWonTotal / t.setsLostTotal);
+                t.pointRatioDisplay = t.pa === 0 ? (t.pf > 0 ? "MAX" : "0.00") : t.pointRatioVal.toFixed(2); t.setRatioDisplay = t.setsLostTotal === 0 ? (t.setsWonTotal > 0 ? "MAX" : "0.00") : t.setRatioVal.toFixed(2);
+            });
+            return standings.sort((a, b) => { if (b.pts !== a.pts) return b.pts - a.pts; if (b.setRatioVal !== a.setRatioVal) return b.setRatioVal - a.setRatioVal; return b.pointRatioVal - a.pointRatioVal; });
+        }
+
+        function renderLeagueTableHtml(standings) {
+            let groups = [...new Set(standings.map(t => t.group))]; let html = '';
+            groups.sort().forEach(g => {
+                let groupData = standings.filter(t => t.group === g); if (groupData.length === 0) return;
+                let groupTitle = (g === "Unassigned" || g === "") ? "LEAGUE STANDINGS" : `🏆 ${g.toUpperCase()} 🏆`;
+                html += `<tr><td colspan="8" style="background:#004d40; color:#ffca28; font-weight:bold; padding:10px; border-radius:8px;">${groupTitle}</td></tr>`;
+                html += `<tr><th>#</th><th style="text-align:left;">Team Name</th><th>P</th><th>W</th><th>L</th><th>Pts</th><th>Set.R</th><th>Pt.R</th></tr>`;
+                groupData.forEach((row, i) => { 
+                    html += `<tr>
+                        <td><strong>${i+1}</strong></td>
+                        <td style="text-align:left; font-weight:bold; display:flex; align-items:center; gap: 8px;">${getTeamLogo(row.team, 20)} ${row.team}</td>
+                        <td>${row.played}</td><td>${row.won}</td><td>${row.lost}</td>
+                        <td style="color:#e65100; font-weight:bold; font-size:1rem;">${row.pts}</td>
+                        <td>${row.setRatioDisplay}</td><td>${row.pointRatioDisplay}</td>
+                    </tr>`; 
+                });
+            });
+            return html;
+        }
+
+        async function fetchTeams() {
+            try {
+                let teamData = await fetchAPI('getTeams');
+                appCache.teamsRaw = teamData.rosters || {};
+                if (teamData.logos) {
+                    for (let key in teamData.logos) appCache.logos[key.trim().toUpperCase()] = teamData.logos[key];
+                }
+                renderTeamsFromCache();
+            } catch (error) {}
+        }
+
+        function renderTeamsFromCache() {
+            const teamMap = appCache.teamsRaw;
+            let html = '';
+            if(!teamMap || Object.keys(teamMap).length === 0) { html = `<div style="background:white; border-radius:12px; padding:30px; color:#666; font-style:italic;">No teams registered yet.</div>`; }
+            else {
+                for (const [teamName, players] of Object.entries(teamMap)) {
+                    const safeId = teamName.replace(/[^a-zA-Z0-9]/g, '');
+                    html += `
+                        <div class="team-card">
+                            <div class="team-card-header" onclick="toggleTeam('${safeId}')">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    ${getTeamLogo(teamName, 32)} <span>${teamName}</span>
+                                </div>
+                                <span id="icon-${safeId}" style="color:#b2dfdb;">▼</span>
+                            </div>
+                            <div class="team-roster" id="roster-${safeId}">`;
+                    
+                    let groupedPlayers = {}; let playerOrder = []; 
+
+                    players.forEach(p => {
+                        let pName = p.name.trim();
+                        if (!groupedPlayers[pName]) { groupedPlayers[pName] = { roles: [], sports: [] }; playerOrder.push(pName); }
+                        if (p.sport && p.sport.trim() !== "") groupedPlayers[pName].sports.push(p.sport.trim());
+                        if (p.role && p.role.trim() !== "") { if (!groupedPlayers[pName].roles.includes(p.role.trim())) groupedPlayers[pName].roles.push(p.role.trim()); }
+                    });
+
+                    playerOrder.forEach(pName => {
+                        let pData = groupedPlayers[pName];
+                        let sportLabel = pData.sports.length > 0 ? `${pData.sports.join(', ')}` : '';
+                        let roleLabel = pData.roles.length > 0 ? pData.roles.join(', ') : '';
+                        let initials = pName.substring(0, 2).toUpperCase();
+                        
+                        html += `
+                        <div class="player-row">
+                            <div class="player-name-container">
+                                <div class="player-avatar">${initials}</div>
+                                <div class="player-name-text">
+                                    <span style="font-size: 1rem; color: #111; font-weight: bold; line-height: 1.2;">${pName}</span>
+                                    ${sportLabel ? `<span style="font-size: 0.75rem; color: #777; margin-top:2px;">${sportLabel}</span>` : ''}
+                                </div>
+                            </div>
+                            ${roleLabel ? `<div class="player-role">${roleLabel}</div>` : ''}
+                        </div>`; 
+                    });
+                    html += `</div></div>`;
+                }
+            }
+            document.getElementById('teams-list').innerHTML = html; 
+        }
+
+        function toggleTeam(teamId) {
+            const tr = document.getElementById('roster-' + teamId); const ti = document.getElementById('icon-' + teamId);
+            const isOpen = (tr.style.display === 'block');
+            document.querySelectorAll('.team-roster').forEach(r => r.style.display = 'none');
+            document.querySelectorAll('[id^="icon"]').forEach(i => i.innerText = '▼');
+            if (!isOpen) { tr.style.display = 'block'; ti.innerText = '▲'; }
+        }
+    </script>
+</body>
+</html>
